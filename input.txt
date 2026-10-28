@@ -1,0 +1,1 @@
+GET narration, amount, txnTimestamp FROM transactions WHERE type = 'DEBIT'

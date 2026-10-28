@@ -1,0 +1,18 @@
+# Sensitive Financial Data (DO NOT REMOVE)
+sbi_statement.csv
+iob_statement.csv
+real_aa_data.json
+
+# Python & Environment Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Streamlit Local Cache
+.streamlit/
+
+# OS Artifacts
+.DS_Store
+Thumbs.db

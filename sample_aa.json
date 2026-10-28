@@ -1,0 +1,58 @@
+{
+    "Account": {
+        "type": "deposit",
+        "version": "1.0",
+        "Transactions": {
+            "Transaction": [
+                {
+                    "txnId": "TXN_001",
+                    "amount": "1450.00",
+                    "narration": "Swiggy Bangalore",
+                    "type": "DEBIT",
+                    "mode": "UPI",
+                    "txnTimestamp": "2026-01-15T13:45:00Z"
+                },
+                {
+                    "txnId": "TXN_002",
+                    "amount": "85000.00",
+                    "narration": "Monthly Salary Acme Corp",
+                    "type": "CREDIT",
+                    "mode": "NEFT",
+                    "txnTimestamp": "2026-01-01T10:00:00Z"
+                },
+                {
+                    "txnId": "TXN_003",
+                    "amount": "499.00",
+                    "narration": "Netflix",
+                    "type": "DEBIT",
+                    "mode": "CARD",
+                    "txnTimestamp": "2026-01-18T20:30:00Z"
+                },
+                {
+                    "txnId": "TXN_004",
+                    "amount": "220.00",
+                    "narration": "Uber Ride",
+                    "type": "DEBIT",
+                    "mode": "UPI",
+                    "txnTimestamp": "2026-01-19T08:15:00Z"
+                },
+                {
+                    "txnId": "TXN_005",
+                    "amount": "35000.00",
+                    "narration": "Croma Electronics Laptop",
+                    "type": "DEBIT",
+                    "mode": "CARD",
+                    "txnTimestamp": "2026-01-20T16:00:00Z"
+                },
+                {
+                    "txnId": "TXN_006",
+                    "amount": "180.00",
+                    "narration": "Chai Point",
+                    "type": "DEBIT",
+                    "mode": "UPI",
+                    "txnTimestamp": "2026-01-21T11:00:00Z"
+                }
+            ]
+        }
+    }
+}
