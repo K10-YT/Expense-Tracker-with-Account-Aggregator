@@ -53,7 +53,7 @@ def parse_sbi(filename: str = "sbi_statement.csv") -> List[Dict[str, Any]]:
                 try:
                     iso_date = datetime.strptime(date_str, "%d/%m/%Y").strftime("%Y-%m-%d")
                 except Exception:
-                    iso_date = date_str
+                    continue
 
                 if debit > 0:
                     tx_type = "DEBIT"

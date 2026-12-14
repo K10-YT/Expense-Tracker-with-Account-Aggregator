@@ -3,13 +3,13 @@ from typing import List, Tuple
 
 # Token patterns (Rules for recognizing words)
 TOKEN_SPECIFICATIONS = [
-    ("KEYWORD",    r"\b(GET|FROM|WHERE|AND|OR)\b"),
+    ("KEYWORD",    r"\b(GET|FROM|WHERE|AND|OR|ORDER|BY|LIMIT|ASC|DESC|CONTAINS)\b"),
     ("NUMBER",     r"\b\d+(\.\d+)?\b"),
     ("STRING",     r"'[^']*'|\"[^\"]*\""),
     ("IDENTIFIER", r"\b[a-zA-Z_][a-zA-Z0-9_]*\b"),
     ("OPERATOR",   r"(>=|<=|!=|=|>|<)"),
     ("COMMA",      r","),
-    ("WHITESPACE", r"\s+"),  # Spaces, tabs, newlines
+    ("WHITESPACE", r"\s+"),
 ]
 
 def tokenize(query: str) -> List[Tuple[str, str]]:

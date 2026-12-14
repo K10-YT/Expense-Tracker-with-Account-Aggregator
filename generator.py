@@ -25,7 +25,9 @@ def generate_python_code(blueprint: Dict[str, Any], json_filename: str = "sample
             field = cond["field"]
             op = cond["operator"]
             val = cond["value"]
-            if cond.get("is_numeric"):
+            if op == "CONTAINS":
+                condition_clauses.append(f'({val}.lower() in str(tx.get("{field}") or "").lower())')
+            elif cond.get("is_numeric"):
                 condition_clauses.append(f'(float(tx.get("{field}") or 0.0) {op} {val})')
             else:
                 condition_clauses.append(f'(str(tx.get("{field}") or "") {op} {val})')
@@ -42,6 +44,18 @@ for col in df.columns:
     if "timestamp" in col.lower() or "date" in col.lower():
         df[col] = pd.to_datetime(df[col], errors='coerce')
 """
+
+    # Ordering & Limit code
+    order_code = ""
+    if blueprint.get("order_by"):
+        order_field = blueprint["order_by"]["field"]
+        order_asc = (blueprint["order_by"]["direction"] == "ASC")
+        order_code = f"\n# Apply ORDER BY\nif '{order_field}' in df.columns:\n    df = df.sort_values(by='{order_field}', ascending={order_asc})\n"
+
+    limit_code = ""
+    if blueprint.get("limit") is not None:
+        limit_val = blueprint["limit"]
+        limit_code = f"\n# Apply LIMIT\ndf = df.head({limit_val})\n"
 
     # Assemble complete Pandas + Anomaly script
     template = f'''import json
@@ -76,7 +90,7 @@ if not df.empty and "amount" in df.columns:
     df["z_score"] = ((df["amount"] - mean_val) / std_val).round(2)
     # Flag expenses greater than 1.5 standard deviations from mean
     df["is_anomaly"] = df["z_score"] > 1.5
-
+{order_code}{limit_code}
 if __name__ == "__main__":
     print(f"\\n--- Extracted Transactions ({{len(df)}} records) ---")
     print(df.to_string(index=False))

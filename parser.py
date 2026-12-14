@@ -12,6 +12,7 @@ class QueryParser:
             return self.tokens[self.pos]
         return ("EOF", "")
 
+    # pyrefly: ignore[bad-function-definition]
     def consume(self, expected_type: str = None, expected_value: str = None) -> Tuple[str, str]:
         token = self.peek()
         token_type, token_val = token
@@ -33,11 +34,17 @@ class QueryParser:
         return token
 
     def _parse_single_condition(self) -> Dict[str, Any]:
-        """Helper to parse a single 'field operator value' condition."""
         field = self.consume("IDENTIFIER")[1]
-        op = self.consume("OPERATOR")[1]
-        val_token = self.peek()
+        
+        # Operator can be =, >, <, >=, <=, != OR the keyword CONTAINS
+        if self.peek()[0] == "KEYWORD" and self.peek()[1].upper() == "CONTAINS":
+            op = self.consume("KEYWORD", "CONTAINS")[1].upper()
+        else:
+            op = self.consume("OPERATOR")[1]
+            if op == "=":
+                op = "=="
 
+        val_token = self.peek()
         if val_token[0] not in ("STRING", "NUMBER"):
             raise SyntaxError(f"Filter value must be a string or number, got {val_token[0]}")
 
@@ -45,24 +52,21 @@ class QueryParser:
         val_type = consumed_val[0]
         val = consumed_val[1]
 
-        if op == "=":
-            op = "=="
-
         return {
             "field": field,
             "operator": op,
             "value": val,
-            "is_numeric": (val_type == "NUMBER")
+            "is_numeric": (val_type == "NUMBER" and op != "CONTAINS")
         }
 
     def parse(self) -> Dict[str, Any]:
-        blueprint = {}
+        blueprint = {"order_by": None, "limit": None, "filters": []}
 
-        # 1. Expect 'GET'
+        # 1. GET <fields>
         self.consume("KEYWORD", "GET")
+        # pyrefly: ignore[bad-assignment]
         blueprint["action"] = "GET"
 
-        # 2. Extract fields
         fields = []
         token = self.consume("IDENTIFIER")
         fields.append(token[1])
@@ -74,22 +78,37 @@ class QueryParser:
 
         blueprint["fields"] = fields
 
-        # 3. Expect 'FROM <source>'
+        # 2. FROM <source>
         self.consume("KEYWORD", "FROM")
+        # pyrefly: ignore[bad-assignment]
         blueprint["source"] = self.consume("IDENTIFIER")[1]
 
-        # 4. Parse WHERE with multiple AND conditions
-        blueprint["filters"] = []
+        # 3. Optional WHERE
         if self.peek()[0] == "KEYWORD" and self.peek()[1].upper() == "WHERE":
             self.consume("KEYWORD", "WHERE")
-            
-            # First condition
             blueprint["filters"].append(self._parse_single_condition())
 
-            # Additional AND conditions
             while self.peek()[0] == "KEYWORD" and self.peek()[1].upper() == "AND":
                 self.consume("KEYWORD", "AND")
                 blueprint["filters"].append(self._parse_single_condition())
+
+       # 4. Optional ORDER BY <field> [ASC|DESC]
+        if self.peek()[1].upper() == "ORDER":
+            self.consume()  # Consume ORDER
+            self.consume()  # Consume BY
+            order_field = self.consume("IDENTIFIER")[1]
+            direction = "ASC"
+            if self.peek()[1].upper() in ("ASC", "DESC"):
+                direction = self.consume()[1].upper()
+            # pyrefly: ignore[bad-assignment]
+            blueprint["order_by"] = {"field": order_field, "direction": direction}
+
+        # 5. Optional LIMIT <number>
+        if self.peek()[1].upper() == "LIMIT":
+            self.consume()  # Consume LIMIT
+            limit_val = int(self.consume("NUMBER")[1])
+            # pyrefly: ignore[bad-assignment]
+            blueprint["limit"] = limit_val
 
         return blueprint
 
@@ -101,8 +120,5 @@ def parse_query(query: str) -> Dict[str, Any]:
 
 
 if __name__ == "__main__":
-    with open("input.txt", "r") as f:
-        query_text = f.read().strip()
-
-    print("--- Instruction Blueprint ---")
-    print(json.dumps(parse_query(query_text), indent=2))
+    test_q = "GET merchant, amount FROM transactions WHERE type = 'DEBIT' AND merchant CONTAINS 'tea' ORDER BY amount DESC LIMIT 5"
+    print(json.dumps(parse_query(test_q), indent=2))
